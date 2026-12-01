@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WhatsApp Free Sender Dashboard</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #273449;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --accent-hover: #16a34a;
+      --blue: #38bdf8;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .badge {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      font-weight: 600;
+    }
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 960px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card h2 {
+      margin: 0;
+      font-size: 0.98rem;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+    input[type="text"], textarea, select {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+    input[type="text"]:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    textarea { resize: vertical; }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      font-family: inherit;
+      transition: background 0.15s, opacity 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: #052e16; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); color: #fff; }
+    .btn-secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover:not(:disabled) { background: #334155; }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .btn-danger:hover:not(:disabled) { background: rgba(239, 68, 68, 0.28); }
+    .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+
+    .dropzone {
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+      background: var(--bg);
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .dropzone:hover, .dropzone.dragover { border-color: var(--accent); }
+    .dropzone img {
+      max-width: 100%;
+      max-height: 150px;
+      border-radius: 6px;
+      margin-top: 8px;
+      display: block;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .media-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .media-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 9px;
+    }
+    .media-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 6px;
+      object-fit: cover;
+      background: var(--panel-2);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      color: var(--blue);
+      font-weight: 700;
+    }
+    .media-meta {
+      flex: 1;
+      min-width: 0;
+    }
+    .media-name {
+      font-size: 0.82rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .media-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+    .media-tray {
+      display: none;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+    }
+    .media-tray.show { display: flex; }
+    .hint { font-size: 0.78rem; color: var(--muted); }
+    .toast {
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      display: none;
+    }
+    .toast.show { display: block; }
+    .toast.ok { background: rgba(34, 197, 94, 0.15); border: 1px solid rgba(34, 197, 94, 0.4); color: #86efac; }
+    .toast.err { background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; }
+    .toast.info { background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.4); color: #bae6fd; }
+
+    .progress-wrap {
+      background: var(--bg);
+      border-radius: 999px;
+      height: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .progress-bar {
+      height: 100%;
+      background: var(--accent);
+      width: 0%;
+      transition: width 0.25s;
+    }
+    .stats {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .stats strong { color: var(--text); }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .filters {
+      display: flex;
+      gap: 6px;
+    }
+    .filter-btn {
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      font-size: 0.78rem;
+      border-radius: 999px;
+    }
+    .filter-btn.active {
+      background: var(--panel-2);
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      max-height: 540px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+    th, td {
+      padding: 9px 11px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      background: var(--panel-2);
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    tr:hover td { background: rgba(255, 255, 255, 0.02); }
+    .status-pill {
+      font-size: 0.74rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      display: inline-block;
+    }
+    .st-pending { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; }
+    .st-sent { background: rgba(34, 197, 94, 0.15); color: #86efac; }
+    .st-skipped { background: rgba(245, 158, 11, 0.15); color: #fcd34d; }
+
+    .actions-cell {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .check-row input { width: auto; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>
+      WhatsApp Free Sender Dashboard
+      <span class="badge">100% Offline &amp; Free</span>
+    </h1>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <button class="btn-secondary btn-sm" id="exportBtn">Export CSV</button>
+      <button class="btn-danger btn-sm" id="clearAllBtn">Reset All</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- Left Column: Setup -->
+    <div style="display:flex; flex-direction:column; gap:18px;">
+      <div class="card">
+        <h2>1. Contacts</h2>
+        <div class="row">
+          <div>
+            <label for="countryCode">Default Country Code</label>
+            <input type="text" id="countryCode" value="91" placeholder="e.g. 91 or 1" />
+          </div>
+          <div>
+            <label for="csvFile">Or Import CSV / TXT</label>
+            <input type="file" id="csvFile" accept=".csv,.txt" style="font-size:0.8rem; color:var(--muted);" />
+          </div>
+        </div>
+        <div>
+          <label for="contactsInput">Paste Numbers (one per line, optional: <code>number, name</code>)</label>
+          <textarea id="contactsInput" rows="5" placeholder="9876543210, Rahul&#10;919812345678, Priya&#10;9811122233"></textarea>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn-primary" id="loadContactsBtn" style="flex:1;">Load Contacts</button>
+        </div>
+        <div class="hint">10-digit numbers automatically get the default country code. Duplicates are removed.</div>
+      </div>
+
+      <div class="card">
+        <h2>2. Message &amp; Image</h2>
+        <div>
+          <label for="messageInput">Message (use <code>{name}</code> for personalization)</label>
+          <textarea id="messageInput" rows="4" placeholder="Hi {name}, check out our latest offer!"></textarea>
+        </div>
+        <div>
+          <label for="fallbackName">Fallback if contact has no name</label>
+          <input type="text" id="fallbackName" value="there" placeholder="there" />
+        </div>
+
+        <div>
+          <label>Files &amp; Media (Images, Videos, PDFs, Docs — All File Types)</label>
+          <div class="dropzone" id="dropzone">
+            <div id="dropText" class="hint">Click or drag &amp; drop any files here (images, videos, PDFs, docs, etc.)</div>
+            <input type="file" id="mediaInput" multiple style="display:none;" />
+          </div>
+          <div id="mediaList" class="media-list"></div>
+          <div style="display:flex; gap:8px; margin-top:8px;">
+            <button class="btn-danger btn-sm" id="clearMediaBtn" style="display:none; flex:1;">Clear All Files</button>
+          </div>
+          <div class="hint" style="margin-top:6px;">
+            Images copy to clipboard for <code>Ctrl+V</code>. Browsers block copying videos/documents to clipboard—drag or attach those files directly into WhatsApp.
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="linkMode">Open With</label>
+            <select id="linkMode">
+              <option value="web">WhatsApp Web (Direct)</option>
+              <option value="wame">wa.me (Desktop / Mobile)</option>
+            </select>
+          </div>
+          <div style="display:flex; flex-direction:column; justify-content:flex-end; gap:4px;">
+            <label class="check-row">
+              <input type="checkbox" id="mediaFirst" checked />
+              Send media first, then message
+            </label>
+            <label class="check-row" style="margin-bottom:4px;">
+              <input type="checkbox" id="autoMarkSent" checked />
+              Auto-mark Sent on open
+            </label>
+          </div>
+        </div>
+
+        <div id="toast" class="toast"></div>
+      </div>
+    </div>
+
+    <!-- Right Column: Queue & Sending -->
+    <div class="card">
+      <h2>
+        <span>3. Sending Queue</span>
+        <button class="btn-primary" id="sendNextBtn" disabled>
+          Copy Image &amp; Open Next Chat
+        </button>
+      </h2>
+
+      <div class="progress-wrap">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+
+      <div class="toolbar">
+        <div class="stats">
+          <span>Total: <strong id="statTotal">0</strong></span>
+          <span>Pending: <strong id="statPending">0</strong></span>
+          <span>Sent: <strong id="statSent">0</strong></span>
+          <span>Skipped: <strong id="statSkipped">0</strong></span>
+        </div>
+        <div class="filters">
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="pending">Pending</button>
+          <button class="filter-btn" data-filter="sent">Sent</button>
+          <button class="filter-btn" data-filter="skipped">Skipped</button>
+        </div>
+      </div>
+
+      <div class="hint" style="background:var(--bg); padding:10px 12px; border-radius:8px; border:1px solid var(--border);">
+        <strong>Fast Workflow:</strong> Click <strong>Open Next Chat</strong> → WhatsApp opens with your message pre-filled and Image #1 copied → press <code>Ctrl + V</code>. Use the Media Tray below to copy additional images, or drag videos from your folder into WhatsApp.
+      </div>
+
+      <div id="mediaTray" class="media-tray"></div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Phone</th>
+              <th>Name</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="queueBody">
+            <tr>
+              <td colspan="5" style="text-align:center; color:var(--muted); padding:28px;">
+                No contacts loaded yet. Paste your numbers on the left and click <strong>Load Contacts</strong>.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'wa_free_sender_v1';
+
+    let state = {
+      contacts: [], // { id, phone, name, status: 'pending' | 'sent' | 'skipped' }
+      message: '',
+      fallbackName: 'there',
+      countryCode: '91',
+      linkMode: 'web',
+      autoMarkSent: true,
+      mediaFirst: true,
+      filter: 'all'
+    };
+
+    let mediaItems = []; // { id, name, sizeLabel, kind: 'image'|'video'|'file', ext, pngBlob, dataUrl }
+    let activeContactId = null;
+
+    const els = {
+      countryCode: document.getElementById('countryCode'),
+      csvFile: document.getElementById('csvFile'),
+      contactsInput: document.getElementById('contactsInput'),
+      loadContactsBtn: document.getElementById('loadContactsBtn'),
+      messageInput: document.getElementById('messageInput'),
+      fallbackName: document.getElementById('fallbackName'),
+      dropzone: document.getElementById('dropzone'),
+      dropText: document.getElementById('dropText'),
+      mediaInput: document.getElementById('mediaInput'),
+      mediaList: document.getElementById('mediaList'),
+      mediaTray: document.getElementById('mediaTray'),
+      clearMediaBtn: document.getElementById('clearMediaBtn'),
+      linkMode: document.getElementById('linkMode'),
+      mediaFirst: document.getElementById('mediaFirst'),
+      autoMarkSent: document.getElementById('autoMarkSent'),
+      toast: document.getElementById('toast'),
+      sendNextBtn: document.getElementById('sendNextBtn'),
+      progressBar: document.getElementById('progressBar'),
+      statTotal: document.getElementById('statTotal'),
+      statPending: document.getElementById('statPending'),
+      statSent: document.getElementById('statSent'),
+      statSkipped: document.getElementById('statSkipped'),
+      queueBody: document.getElementById('queueBody'),
+      exportBtn: document.getElementById('exportBtn'),
+      clearAllBtn: document.getElementById('clearAllBtn')
+    };
+
+    function showToast(msg, type = 'info') {
+      els.toast.textContent = msg;
+      els.toast.className = `toast show ${type}`;
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => { els.toast.className = 'toast'; }, 4500);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) { /* ignore quota errors */ }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        state = { ...state, ...parsed };
+      } catch (e) { /* ignore */ }
+      els.countryCode.value = state.countryCode;
+      els.messageInput.value = state.message;
+      els.fallbackName.value = state.fallbackName;
+      els.linkMode.value = state.linkMode;
+      els.mediaFirst.checked = state.mediaFirst !== false;
+      els.autoMarkSent.checked = state.autoMarkSent;
+      render();
+    }
+
+    function normalizePhone(raw, defaultCC) {
+      let digits = String(raw || '').replace(/[^\d]/g, '');
+      if (!digits) return null;
+      const cc = String(defaultCC || '').replace(/[^\d]/g, '');
+      if (digits.length === 10 && cc) {
+        digits = cc + digits;
+      }
+      if (digits.length < 7 || digits.length > 15) return null;
+      return digits;
+    }
+
+    function parseContactsText(text) {
+      const cc = els.countryCode.value.trim();
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const seen = new Set(state.contacts.map(c => c.phone));
+      let added = 0;
+      let skippedInvalid = 0;
+
+      for (const line of lines) {
+        // Support CSV/tab/semicolon: "phone, name" or "name, phone"
+        const parts = line.split(/[,\t;]/).map(p => p.trim()).filter(Boolean);
+        let phone = null;
+        let name = '';
+
+        if (parts.length === 1) {
+          phone = normalizePhone(parts[0], cc);
+        } else if (parts.length >= 2) {
+          const p0 = normalizePhone(parts[0], cc);
+          const p1 = normalizePhone(parts[1], cc);
+          if (p0) {
+            phone = p0;
+            name = parts[1];
+          } else if (p1) {
+            phone = p1;
+            name = parts[0];
+          }
+        }
+
+        if (!phone) {
+          skippedInvalid++;
+          continue;
+        }
+        if (seen.has(phone)) continue;
+        seen.add(phone);
+        state.contacts.push({
+          id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
+          phone,
+          name,
+          status: 'pending'
+        });
+        added++;
+      }
+
+      saveState();
+      render();
+      showToast(`Added ${added} contact(s).${skippedInvalid ? ` Skipped ${skippedInvalid} invalid line(s).` : ''}`, added ? 'ok' : 'info');
+    }
+
+    function buildPersonalizedMessage(contact) {
+      const nameToUse = (contact.name && contact.name.trim()) ? contact.name.trim() : (state.fallbackName || 'there');
+      return (state.message || '').replace(/\{name\}/gi, nameToUse);
+    }
+
+    function buildWhatsAppUrl(contact) {
+      const deferText = state.mediaFirst && mediaItems.length > 0;
+      const text = deferText ? '' : encodeURIComponent(buildPersonalizedMessage(contact));
+      if (state.linkMode === 'web') {
+        return deferText
+          ? `https://web.whatsapp.com/send?phone=${contact.phone}`
+          : `https://web.whatsapp.com/send?phone=${contact.phone}&text=${text}`;
+      }
+      return deferText
+        ? `https://wa.me/${contact.phone}`
+        : `https://wa.me/${contact.phone}?text=${text}`;
+    }
+
+    async function copyActiveMessage() {
+      const target = state.contacts.find(c => c.id === activeContactId)
+        || state.contacts.find(c => c.status === 'pending')
+        || state.contacts[0];
+      const msg = target ? buildPersonalizedMessage(target) : (state.message || '');
+      if (!msg.trim()) {
+        showToast('Message is empty.', 'err');
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(msg);
+        showToast(target ? `Message copied for +${target.phone}! Paste & send in WhatsApp.` : 'Message copied!', 'ok');
+      } catch (e) {
+        showToast('Could not copy message automatically.', 'err');
+      }
+    }
+    window.copyActiveMessage = copyActiveMessage;
+
+    async function copyPngBlobToClipboard(pngBlob) {
+      if (!pngBlob) return false;
+      try {
+        if (!navigator.clipboard || typeof ClipboardItem === 'undefined') {
+          showToast('Clipboard image copy is not supported in this browser. Copy the image manually.', 'err');
+          return false;
+        }
+        await navigator.clipboard.write([
+          new ClipboardItem({ 'image/png': pngBlob })
+        ]);
+        return true;
+      } catch (err) {
+        showToast('Could not auto-copy image (browser permission). Use the Copy button or drag from folder.', 'err');
+        return false;
+      }
+    }
+
+    async function copyMediaImage(id) {
+      const item = mediaItems.find(m => m.id === id);
+      if (!item || item.kind !== 'image') return false;
+      const ok = await copyPngBlobToClipboard(item.pngBlob);
+      if (ok) showToast(`Copied "${item.name}" to clipboard! Press Ctrl+V in WhatsApp.`, 'ok');
+      return ok;
+    }
+
+    function removeMediaItem(id) {
+      mediaItems = mediaItems.filter(m => m.id !== id);
+      renderMedia();
+      render();
+    }
+
+    window.copyMediaImage = copyMediaImage;
+    window.removeMediaItem = removeMediaItem;
+
+    async function openContactChat(contactId) {
+      const contact = state.contacts.find(c => c.id === contactId);
+      if (!contact) return;
+      activeContactId = contact.id;
+
+      const firstImg = mediaItems.find(m => m.kind === 'image');
+      const hasOtherFiles = mediaItems.some(m => m.kind !== 'image');
+      const imgCount = mediaItems.filter(m => m.kind === 'image').length;
+
+      if (firstImg) {
+        const copied = await copyPngBlobToClipboard(firstImg.pngBlob);
+        if (copied) {
+          const extra = (imgCount > 1 || hasOtherFiles)
+            ? ' Use Media Tray for extra images or drag/attach other files.'
+            : ' Press Ctrl+V & Enter in WhatsApp.';
+          showToast(`Image #1 copied! Opening +${contact.phone}.${extra}`, 'ok');
+        }
+      } else if (hasOtherFiles) {
+        showToast(`Opening chat for +${contact.phone} — drag/attach your file(s) in WhatsApp.`, 'info');
+      } else {
+        showToast(`Opening chat for +${contact.phone}...`, 'info');
+      }
+
+      const url = buildWhatsAppUrl(contact);
+      window.open(url, 'whatsapp_sender_tab');
+
+      if (state.autoMarkSent && contact.status === 'pending') {
+        contact.status = 'sent';
+        saveState();
+        render();
+      }
+    }
+
+    function convertFileToPngBlob(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = img.naturalWidth;
+            canvas.height = img.naturalHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0);
+            canvas.toBlob(blob => {
+              if (blob) resolve({ blob, dataUrl: reader.result });
+              else reject(new Error('PNG conversion failed'));
+            }, 'image/png');
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+    }
+
+    async function handleMediaFiles(fileList) {
+      const files = Array.from(fileList || []);
+      if (!files.length) return;
+      let added = 0;
+
+      for (const file of files) {
+        const id = crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random());
+        const ext = (file.name.includes('.') ? file.name.split('.').pop() : 'FILE').toUpperCase().slice(0, 5);
+        if (file.type.startsWith('image/')) {
+          try {
+            const { blob, dataUrl } = await convertFileToPngBlob(file);
+            mediaItems.push({
+              id,
+              name: file.name,
+              sizeLabel: formatBytes(file.size),
+              kind: 'image',
+              ext,
+              pngBlob: blob,
+              dataUrl
+            });
+            added++;
+          } catch (e) {
+            showToast(`Failed to load image: ${file.name}`, 'err');
+          }
+        } else {
+          mediaItems.push({
+            id,
+            name: file.name,
+            sizeLabel: formatBytes(file.size),
+            kind: file.type.startsWith('video/') ? 'video' : 'file',
+            ext,
+            pngBlob: null,
+            dataUrl: null
+          });
+          added++;
+        }
+      }
+
+      renderMedia();
+      render();
+      if (added) {
+        const firstImg = mediaItems.find(m => m.kind === 'image');
+        if (firstImg) await copyPngBlobToClipboard(firstImg.pngBlob);
+        showToast(`Loaded ${added} file(s).`, 'ok');
+      }
+    }
+
+    function renderMedia() {
+      els.clearMediaBtn.style.display = mediaItems.length ? 'inline-flex' : 'none';
+      if (!mediaItems.length) {
+        els.mediaList.innerHTML = '';
+        els.mediaTray.className = 'media-tray';
+        els.mediaTray.innerHTML = '';
+        return;
+      }
+
+      els.mediaList.innerHTML = mediaItems.map((m, i) => `
+        <div class="media-item">
+          ${m.kind === 'image'
+            ? `<img class="media-thumb" src="${m.dataUrl}" alt="" />`
+            : `<div class="media-thumb">${escapeHtml(m.ext || 'FILE')}</div>`
+          }
+          <div class="media-meta">
+            <div class="media-name">${escapeHtml(m.name)}</div>
+            <div class="media-sub">${m.kind === 'image' ? `Image #${i + 1}` : 'Attachment (drag/attach in WhatsApp)'} • ${m.sizeLabel}</div>
+          </div>
+          ${m.kind === 'image'
+            ? `<button class="btn-secondary btn-sm" onclick="copyMediaImage('${m.id}')">Copy</button>`
+            : ''
+          }
+          <button class="btn-danger btn-sm" onclick="removeMediaItem('${m.id}')">×</button>
+        </div>
+      `).join('');
+
+      const imgs = mediaItems.filter(m => m.kind === 'image');
+      const otherCount = mediaItems.length - imgs.length;
+      if (imgs.length || otherCount) {
+        els.mediaTray.className = 'media-tray show';
+        els.mediaTray.innerHTML =
+          `<span class="hint" style="font-weight:600; color:var(--text);">Media Tray:</span>` +
+          imgs.map((m, idx) => `<button class="btn-secondary btn-sm" onclick="copyMediaImage('${m.id}')">Copy Image #${idx + 1}</button>`).join('') +
+          (otherCount ? `<span class="hint">${otherCount} attachment(s): drag/attach from folder into WhatsApp</span>` : '') +
+          `<button class="btn-primary btn-sm" onclick="copyActiveMessage()" style="margin-left:auto;">Copy Message (Send Last)</button>`;
+      }
+    }
+
+    function render() {
+      const total = state.contacts.length;
+      const sent = state.contacts.filter(c => c.status === 'sent').length;
+      const skipped = state.contacts.filter(c => c.status === 'skipped').length;
+      const pending = total - sent - skipped;
+
+      els.statTotal.textContent = total;
+      els.statPending.textContent = pending;
+      els.statSent.textContent = sent;
+      els.statSkipped.textContent = skipped;
+
+      const pct = total ? Math.round(((sent + skipped) / total) * 100) : 0;
+      els.progressBar.style.width = pct + '%';
+
+      const nextPending = state.contacts.find(c => c.status === 'pending');
+      const hasImage = mediaItems.some(m => m.kind === 'image');
+      els.sendNextBtn.disabled = !nextPending;
+      els.sendNextBtn.textContent = nextPending
+        ? (hasImage ? `Copy Image & Open Next (+${nextPending.phone})` : `Open Next (+${nextPending.phone})`)
+        : (total ? 'All Done!' : 'Open Next Chat');
+
+      const filtered = state.contacts.filter(c => state.filter === 'all' || c.status === state.filter);
+
+      if (!filtered.length) {
+        els.queueBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted); padding:28px;">${
+          total ? 'No contacts match this filter.' : 'No contacts loaded yet. Paste your numbers on the left and click <strong>Load Contacts</strong>.'
+        }</td></tr>`;
+        return;
+      }
+
+      els.queueBody.innerHTML = filtered.map((c, idx) => {
+        const statusClass = c.status === 'sent' ? 'st-sent' : (c.status === 'skipped' ? 'st-skipped' : 'st-pending');
+        return `
+          <tr>
+            <td>${idx + 1}</td>
+            <td>+${c.phone}</td>
+            <td>${escapeHtml(c.name || '—')}</td>
+            <td><span class="status-pill ${statusClass}">${c.status}</span></td>
+            <td>
+              <div class="actions-cell">
+                <button class="btn-primary btn-sm" onclick="openContactChat('${c.id}')">Open</button>
+                ${c.status !== 'sent' ? `<button class="btn-secondary btn-sm" onclick="setStatus('${c.id}','sent')">Mark Sent</button>` : ''}
+                ${c.status !== 'skipped' ? `<button class="btn-secondary btn-sm" onclick="setStatus('${c.id}','skipped')">Skip</button>` : ''}
+                ${c.status !== 'pending' ? `<button class="btn-secondary btn-sm" onclick="setStatus('${c.id}','pending')">Reset</button>` : ''}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    window.openContactChat = openContactChat;
+    window.setStatus = function(id, status) {
+      const c = state.contacts.find(x => x.id === id);
+      if (c) {
+        c.status = status;
+        saveState();
+        render();
+      }
+    };
+
+    // Event listeners
+    els.loadContactsBtn.addEventListener('click', () => {
+      parseContactsText(els.contactsInput.value);
+      els.contactsInput.value = '';
+    });
+
+    els.csvFile.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => parseContactsText(reader.result);
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    els.messageInput.addEventListener('input', () => {
+      state.message = els.messageInput.value;
+      saveState();
+    });
+    els.fallbackName.addEventListener('input', () => {
+      state.fallbackName = els.fallbackName.value;
+      saveState();
+    });
+    els.countryCode.addEventListener('input', () => {
+      state.countryCode = els.countryCode.value;
+      saveState();
+    });
+    els.linkMode.addEventListener('change', () => {
+      state.linkMode = els.linkMode.value;
+      saveState();
+    });
+    els.mediaFirst.addEventListener('change', () => {
+      state.mediaFirst = els.mediaFirst.checked;
+      saveState();
+    });
+    els.autoMarkSent.addEventListener('change', () => {
+      state.autoMarkSent = els.autoMarkSent.checked;
+      saveState();
+    });
+
+    els.dropzone.addEventListener('click', () => els.mediaInput.click());
+    els.mediaInput.addEventListener('change', (e) => {
+      if (e.target.files.length) handleMediaFiles(e.target.files);
+      e.target.value = '';
+    });
+    els.dropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      els.dropzone.classList.add('dragover');
+    });
+    els.dropzone.addEventListener('dragleave', () => els.dropzone.classList.remove('dragover'));
+    els.dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      els.dropzone.classList.remove('dragover');
+      if (e.dataTransfer.files.length) handleMediaFiles(e.dataTransfer.files);
+    });
+
+    els.clearMediaBtn.addEventListener('click', () => {
+      mediaItems = [];
+      els.mediaInput.value = '';
+      renderMedia();
+      render();
+    });
+
+    els.sendNextBtn.addEventListener('click', () => {
+      const next = state.contacts.find(c => c.status === 'pending');
+      if (next) openContactChat(next.id);
+    });
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.filter = btn.dataset.filter;
+        render();
+      });
+    });
+
+    els.exportBtn.addEventListener('click', () => {
+      if (!state.contacts.length) return;
+      const rows = ['phone,name,status', ...state.contacts.map(c => `${c.phone},"${(c.name || '').replace(/"/g, '""')}",${c.status}`)];
+      const blob = new Blob([rows.join('\n')], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'whatsapp-queue-status.csv';
+      a.click();
+    });
+
+    els.clearAllBtn.addEventListener('click', () => {
+      if (!confirm('Clear all contacts, message, and progress?')) return;
+      state.contacts = [];
+      state.message = '';
+      els.messageInput.value = '';
+      saveState();
+      render();
+    });
+
+    loadState();
+  </script>
+</body>
+</html>
+
