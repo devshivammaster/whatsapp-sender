@@ -1,0 +1,27 @@
+workflows:
+  ios-unsigned-ipa:
+    name: Build Unsigned iOS IPA
+    max_build_duration: 30
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+    scripts:
+      - name: Build unsigned .app
+        script: |
+          xcodebuild \
+            -project ios-app/WhatsAppSenderHelper.xcodeproj \
+            -target WhatsAppSenderHelper \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+      - name: Package unsigned .ipa
+        script: |
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/WhatsAppSenderHelper.app Payload/
+          zip -r build/WhatsAppSenderHelper.ipa Payload
+    artifacts:
+      - build/WhatsAppSenderHelper.ipa
