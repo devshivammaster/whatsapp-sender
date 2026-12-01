@@ -2,8 +2,14 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WhatsApp Free Sender Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="WA Sender" />
+  <link rel="apple-touch-icon" href="./icon-180.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <title>WhatsApp Free Sender</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -18,33 +24,37 @@
       --warn: #f59e0b;
       --danger: #ef4444;
     }
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, system-ui, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.45;
+      padding-bottom: env(safe-area-inset-bottom);
     }
     header {
       background: var(--panel);
       border-bottom: 1px solid var(--border);
-      padding: 14px 24px;
+      padding: calc(12px + env(safe-area-inset-top)) 18px 12px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
     }
     header h1 {
       margin: 0;
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
     .badge {
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       padding: 3px 8px;
       border-radius: 999px;
       background: rgba(34, 197, 94, 0.15);
@@ -55,22 +65,22 @@
     .container {
       max-width: 1280px;
       margin: 0 auto;
-      padding: 20px;
+      padding: 16px;
       display: grid;
-      grid-template-columns: 420px 1fr;
-      gap: 20px;
+      grid-template-columns: 430px 1fr;
+      gap: 18px;
     }
     @media (max-width: 960px) {
-      .container { grid-template-columns: 1fr; }
+      .container { grid-template-columns: 1fr; padding: 12px; gap: 14px; }
     }
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px;
+      border-radius: 14px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 13px;
     }
     .card h2 {
       margin: 0;
@@ -79,6 +89,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
     }
     label {
       display: block;
@@ -87,17 +99,17 @@
       margin-bottom: 5px;
       font-weight: 500;
     }
-    input[type="text"], textarea, select {
+    input[type="text"], input[type="tel"], input[type="search"], textarea, select {
       width: 100%;
       background: var(--bg);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 9px 11px;
-      font-size: 0.9rem;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 16px;
       font-family: inherit;
     }
-    input[type="text"]:focus, textarea:focus, select:focus {
+    input:focus, textarea:focus, select:focus {
       outline: none;
       border-color: var(--accent);
     }
@@ -107,11 +119,14 @@
       grid-template-columns: 1fr 1fr;
       gap: 10px;
     }
+    @media (max-width: 480px) {
+      .row.stack-sm { grid-template-columns: 1fr; }
+    }
     button {
       cursor: pointer;
       border: none;
-      border-radius: 8px;
-      padding: 9px 14px;
+      border-radius: 10px;
+      padding: 10px 14px;
       font-size: 0.88rem;
       font-weight: 600;
       font-family: inherit;
@@ -120,19 +135,20 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
+      min-height: 40px;
     }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-primary { background: var(--accent); color: #052e16; }
     .btn-primary:hover:not(:disabled) { background: var(--accent-hover); color: #fff; }
     .btn-secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
     .btn-secondary:hover:not(:disabled) { background: #334155; }
+    .btn-blue { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); }
     .btn-danger { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
-    .btn-danger:hover:not(:disabled) { background: rgba(239, 68, 68, 0.28); }
-    .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; min-height: 32px; border-radius: 8px; }
 
     .dropzone {
       border: 2px dashed var(--border);
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 16px;
       text-align: center;
       background: var(--bg);
@@ -140,36 +156,27 @@
       transition: border-color 0.15s;
     }
     .dropzone:hover, .dropzone.dragover { border-color: var(--accent); }
-    .dropzone img {
-      max-width: 100%;
-      max-height: 150px;
-      border-radius: 6px;
-      margin-top: 8px;
-      display: block;
-      margin-left: auto;
-      margin-right: auto;
-    }
-    .media-list {
+
+    .media-list, .saved-list {
       display: flex;
       flex-direction: column;
       gap: 8px;
-      margin-top: 10px;
-      max-height: 220px;
+      max-height: 240px;
       overflow-y: auto;
     }
-    .media-item {
+    .media-item, .saved-item {
       display: flex;
       align-items: center;
       gap: 10px;
       background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 7px 9px;
+      border-radius: 10px;
+      padding: 8px 10px;
     }
     .media-thumb {
       width: 44px;
       height: 44px;
-      border-radius: 6px;
+      border-radius: 8px;
       object-fit: cover;
       background: var(--panel-2);
       flex-shrink: 0;
@@ -180,20 +187,22 @@
       color: var(--blue);
       font-weight: 700;
     }
-    .media-meta {
-      flex: 1;
-      min-width: 0;
-    }
-    .media-name {
-      font-size: 0.82rem;
+    .media-meta, .saved-meta { flex: 1; min-width: 0; }
+    .media-name, .saved-name {
+      font-size: 0.86rem;
+      font-weight: 600;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .media-sub {
-      font-size: 0.72rem;
+    .media-sub, .saved-sub {
+      font-size: 0.75rem;
       color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
+
     .media-tray {
       display: none;
       flex-wrap: wrap;
@@ -201,21 +210,30 @@
       align-items: center;
       background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 9px 12px;
+      border-radius: 10px;
+      padding: 10px 12px;
     }
     .media-tray.show { display: flex; }
     .hint { font-size: 0.78rem; color: var(--muted); }
     .toast {
-      padding: 9px 12px;
-      border-radius: 8px;
-      font-size: 0.82rem;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.84rem;
       display: none;
+      position: fixed;
+      bottom: calc(16px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 999;
+      max-width: min(92vw, 480px);
+      width: max-content;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(8px);
     }
     .toast.show { display: block; }
-    .toast.ok { background: rgba(34, 197, 94, 0.15); border: 1px solid rgba(34, 197, 94, 0.4); color: #86efac; }
-    .toast.err { background: rgba(239, 68, 68, 0.15); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; }
-    .toast.info { background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.4); color: #bae6fd; }
+    .toast.ok { background: rgba(20, 83, 45, 0.95); border: 1px solid rgba(34, 197, 94, 0.6); color: #dcfce7; }
+    .toast.err { background: rgba(127, 29, 29, 0.95); border: 1px solid rgba(239, 68, 68, 0.6); color: #fee2e2; }
+    .toast.info { background: rgba(12, 74, 110, 0.95); border: 1px solid rgba(56, 189, 248, 0.6); color: #e0f2fe; }
 
     .progress-wrap {
       background: var(--bg);
@@ -238,7 +256,6 @@
       color: var(--muted);
     }
     .stats strong { color: var(--text); }
-
     .toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -246,10 +263,7 @@
       align-items: center;
       justify-content: space-between;
     }
-    .filters {
-      display: flex;
-      gap: 6px;
-    }
+    .filters { display: flex; gap: 6px; flex-wrap: wrap; }
     .filter-btn {
       background: var(--bg);
       color: var(--muted);
@@ -257,6 +271,7 @@
       padding: 5px 11px;
       font-size: 0.78rem;
       border-radius: 999px;
+      min-height: 30px;
     }
     .filter-btn.active {
       background: var(--panel-2);
@@ -266,10 +281,10 @@
 
     .table-wrap {
       overflow-x: auto;
-      max-height: 540px;
+      max-height: 520px;
       overflow-y: auto;
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 10px;
     }
     table {
       width: 100%;
@@ -277,7 +292,7 @@
       font-size: 0.85rem;
     }
     th, td {
-      padding: 9px 11px;
+      padding: 9px 10px;
       text-align: left;
       border-bottom: 1px solid var(--border);
     }
@@ -286,14 +301,13 @@
       position: sticky;
       top: 0;
       z-index: 1;
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       color: var(--muted);
       text-transform: uppercase;
       letter-spacing: 0.03em;
     }
-    tr:hover td { background: rgba(255, 255, 255, 0.02); }
     .status-pill {
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       padding: 2px 8px;
       border-radius: 999px;
       font-weight: 600;
@@ -303,63 +317,111 @@
     .st-sent { background: rgba(34, 197, 94, 0.15); color: #86efac; }
     .st-skipped { background: rgba(245, 158, 11, 0.15); color: #fcd34d; }
 
-    .actions-cell {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
+    .actions-cell { display: flex; gap: 6px; flex-wrap: wrap; }
     .check-row {
       display: flex;
       align-items: center;
       gap: 8px;
       font-size: 0.82rem;
       color: var(--muted);
+      margin-bottom: 0;
     }
-    .check-row input { width: auto; }
+    .check-row input { width: 18px; height: 18px; }
+    .divider {
+      border-top: 1px solid var(--border);
+      margin: 2px 0;
+    }
   </style>
 </head>
 <body>
   <header>
     <h1>
-      WhatsApp Free Sender Dashboard
-      <span class="badge">100% Offline &amp; Free</span>
+      WA Free Sender
+      <span class="badge">iPhone &amp; Offline</span>
     </h1>
     <div style="display:flex; gap:8px; align-items:center;">
       <button class="btn-secondary btn-sm" id="exportBtn">Export CSV</button>
-      <button class="btn-danger btn-sm" id="clearAllBtn">Reset All</button>
+      <button class="btn-danger btn-sm" id="clearAllBtn">Reset Queue</button>
     </div>
   </header>
 
   <div class="container">
-    <!-- Left Column: Setup -->
-    <div style="display:flex; flex-direction:column; gap:18px;">
+    <!-- Left Column: Saved Contacts, Bulk Contacts, Message & Media -->
+    <div style="display:flex; flex-direction:column; gap:16px;">
+
+      <!-- 1. Add & Save Contacts -->
       <div class="card">
-        <h2>1. Contacts</h2>
+        <h2>
+          <span>1. Add &amp; Save Contacts</span>
+          <span class="hint" id="savedCountLabel">0 saved</span>
+        </h2>
+
+        <div class="row stack-sm">
+          <div>
+            <label for="newContactName">Name</label>
+            <input type="text" id="newContactName" placeholder="e.g. Rahul Sharma" />
+          </div>
+          <div>
+            <label for="newContactPhone">Phone Number</label>
+            <input type="tel" id="newContactPhone" placeholder="e.g. 9876543210" />
+          </div>
+        </div>
+        <div>
+          <label for="newContactNote">Note (optional)</label>
+          <input type="text" id="newContactNote" placeholder="e.g. Wholesale client" />
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between;">
+          <label class="check-row">
+            <input type="checkbox" id="addNewToQueue" checked />
+            Also add to Queue
+          </label>
+          <button class="btn-primary" id="saveSingleContactBtn">Save Contact</button>
+        </div>
+
+        <div class="divider"></div>
+
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+          <input type="search" id="savedSearch" placeholder="Search saved contacts..." style="flex:1; min-width:160px;" />
+          <button class="btn-secondary btn-sm" id="addAllSavedBtn">Add All to Queue</button>
+          <button class="btn-blue btn-sm" id="exportVcfBtn" title="Save to iPhone Contacts">Save .vcf</button>
+        </div>
+
+        <div id="savedList" class="saved-list"></div>
+      </div>
+
+      <!-- 2. Bulk Paste / CSV Import -->
+      <div class="card">
+        <h2>2. Bulk Import to Queue</h2>
         <div class="row">
           <div>
             <label for="countryCode">Default Country Code</label>
-            <input type="text" id="countryCode" value="91" placeholder="e.g. 91 or 1" />
+            <input type="tel" id="countryCode" value="91" placeholder="e.g. 91 or 1" />
           </div>
           <div>
-            <label for="csvFile">Or Import CSV / TXT</label>
-            <input type="file" id="csvFile" accept=".csv,.txt" style="font-size:0.8rem; color:var(--muted);" />
+            <label for="csvFile">Import CSV / TXT</label>
+            <input type="file" id="csvFile" accept=".csv,.txt" style="font-size:0.8rem; color:var(--muted); padding-top:8px;" />
           </div>
         </div>
         <div>
           <label for="contactsInput">Paste Numbers (one per line, optional: <code>number, name</code>)</label>
-          <textarea id="contactsInput" rows="5" placeholder="9876543210, Rahul&#10;919812345678, Priya&#10;9811122233"></textarea>
+          <textarea id="contactsInput" rows="4" placeholder="9876543210, Rahul&#10;919812345678, Priya&#10;9811122233"></textarea>
         </div>
-        <div style="display:flex; gap:8px;">
-          <button class="btn-primary" id="loadContactsBtn" style="flex:1;">Load Contacts</button>
+        <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <label class="check-row">
+            <input type="checkbox" id="alsoSaveBulk" checked />
+            Save to Contacts
+          </label>
+          <button class="btn-primary" id="loadContactsBtn" style="flex:1;">Load into Queue</button>
         </div>
         <div class="hint">10-digit numbers automatically get the default country code. Duplicates are removed.</div>
       </div>
 
+      <!-- 3. Message & Upload Media -->
       <div class="card">
-        <h2>2. Message &amp; Image</h2>
+        <h2>3. Message &amp; Upload Media</h2>
         <div>
           <label for="messageInput">Message (use <code>{name}</code> for personalization)</label>
-          <textarea id="messageInput" rows="4" placeholder="Hi {name}, check out our latest offer!"></textarea>
+          <textarea id="messageInput" rows="4" placeholder="Hi {name}, check out our latest catalog!"></textarea>
         </div>
         <div>
           <label for="fallbackName">Fallback if contact has no name</label>
@@ -367,50 +429,48 @@
         </div>
 
         <div>
-          <label>Files &amp; Media (Images, Videos, PDFs, Docs — All File Types)</label>
+          <label>Upload Media &amp; Files (Photos, Videos, PDFs, Docs)</label>
           <div class="dropzone" id="dropzone">
-            <div id="dropText" class="hint">Click or drag &amp; drop any files here (images, videos, PDFs, docs, etc.)</div>
-            <input type="file" id="mediaInput" multiple style="display:none;" />
+            <div id="dropText" class="hint">Tap to upload photos, videos, PDFs, or any file</div>
+            <input type="file" id="mediaInput" multiple accept="image/*,video/*,application/pdf,*/*" style="display:none;" />
           </div>
-          <div id="mediaList" class="media-list"></div>
+          <div id="mediaList" class="media-list" style="margin-top:10px;"></div>
           <div style="display:flex; gap:8px; margin-top:8px;">
-            <button class="btn-danger btn-sm" id="clearMediaBtn" style="display:none; flex:1;">Clear All Files</button>
+            <button class="btn-danger btn-sm" id="clearMediaBtn" style="display:none; flex:1;">Clear All Media</button>
           </div>
           <div class="hint" style="margin-top:6px;">
-            Images copy to clipboard for <code>Ctrl+V</code>. Browsers block copying videos/documents to clipboard—drag or attach those files directly into WhatsApp.
+            On iPhone: tap <strong>Share</strong> on any uploaded photo, video, or PDF to send directly to WhatsApp, or tap <strong>Copy</strong> on images to paste in chat.
           </div>
         </div>
 
-        <div class="row">
+        <div class="row stack-sm">
           <div>
             <label for="linkMode">Open With</label>
             <select id="linkMode">
-              <option value="web">WhatsApp Web (Direct)</option>
-              <option value="wame">wa.me (Desktop / Mobile)</option>
+              <option value="wame">wa.me (iPhone App / Mobile)</option>
+              <option value="web">WhatsApp Web (Desktop)</option>
             </select>
           </div>
-          <div style="display:flex; flex-direction:column; justify-content:flex-end; gap:4px;">
+          <div style="display:flex; flex-direction:column; justify-content:flex-end; gap:6px;">
             <label class="check-row">
               <input type="checkbox" id="mediaFirst" checked />
               Send media first, then message
             </label>
-            <label class="check-row" style="margin-bottom:4px;">
+            <label class="check-row">
               <input type="checkbox" id="autoMarkSent" checked />
               Auto-mark Sent on open
             </label>
           </div>
         </div>
-
-        <div id="toast" class="toast"></div>
       </div>
     </div>
 
     <!-- Right Column: Queue & Sending -->
     <div class="card">
       <h2>
-        <span>3. Sending Queue</span>
+        <span>4. Sending Queue</span>
         <button class="btn-primary" id="sendNextBtn" disabled>
-          Copy Image &amp; Open Next Chat
+          Open Next Chat
         </button>
       </h2>
 
@@ -433,8 +493,8 @@
         </div>
       </div>
 
-      <div class="hint" style="background:var(--bg); padding:10px 12px; border-radius:8px; border:1px solid var(--border);">
-        <strong>Fast Workflow:</strong> Click <strong>Open Next Chat</strong> → WhatsApp opens with your message pre-filled and Image #1 copied → press <code>Ctrl + V</code>. Use the Media Tray below to copy additional images, or drag videos from your folder into WhatsApp.
+      <div class="hint" style="background:var(--bg); padding:10px 12px; border-radius:10px; border:1px solid var(--border);">
+        <strong>Fast Workflow:</strong> Tap <strong>Open Next</strong> → WhatsApp opens with your chat. Use the <strong>Media Tray</strong> below to <strong>Share</strong> uploaded files/videos/PDFs or <strong>Copy</strong> images &amp; your personalized message.
       </div>
 
       <div id="mediaTray" class="media-tray"></div>
@@ -453,7 +513,7 @@
           <tbody id="queueBody">
             <tr>
               <td colspan="5" style="text-align:center; color:var(--muted); padding:28px;">
-                No contacts loaded yet. Paste your numbers on the left and click <strong>Load Contacts</strong>.
+                No contacts in queue yet. Add or load contacts on the left.
               </td>
             </tr>
           </tbody>
@@ -462,24 +522,39 @@
     </div>
   </div>
 
+  <div id="toast" class="toast"></div>
+
   <script>
-    const STORAGE_KEY = 'wa_free_sender_v1';
+    const STORAGE_KEY = 'wa_free_sender_v2';
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
     let state = {
-      contacts: [], // { id, phone, name, status: 'pending' | 'sent' | 'skipped' }
+      contacts: [],      // { id, phone, name, status: 'pending'|'sent'|'skipped' }
+      savedContacts: [], // { id, phone, name, note }
       message: '',
       fallbackName: 'there',
       countryCode: '91',
-      linkMode: 'web',
+      linkMode: isIOS ? 'wame' : 'web',
       autoMarkSent: true,
       mediaFirst: true,
       filter: 'all'
     };
 
-    let mediaItems = []; // { id, name, sizeLabel, kind: 'image'|'video'|'file', ext, pngBlob, dataUrl }
+    let mediaItems = []; // { id, name, sizeLabel, kind: 'image'|'video'|'file', ext, pngBlob, dataUrl, rawFile }
     let activeContactId = null;
 
     const els = {
+      newContactName: document.getElementById('newContactName'),
+      newContactPhone: document.getElementById('newContactPhone'),
+      newContactNote: document.getElementById('newContactNote'),
+      addNewToQueue: document.getElementById('addNewToQueue'),
+      saveSingleContactBtn: document.getElementById('saveSingleContactBtn'),
+      savedSearch: document.getElementById('savedSearch'),
+      savedCountLabel: document.getElementById('savedCountLabel'),
+      savedList: document.getElementById('savedList'),
+      addAllSavedBtn: document.getElementById('addAllSavedBtn'),
+      exportVcfBtn: document.getElementById('exportVcfBtn'),
+      alsoSaveBulk: document.getElementById('alsoSaveBulk'),
       countryCode: document.getElementById('countryCode'),
       csvFile: document.getElementById('csvFile'),
       contactsInput: document.getElementById('contactsInput'),
@@ -487,7 +562,6 @@
       messageInput: document.getElementById('messageInput'),
       fallbackName: document.getElementById('fallbackName'),
       dropzone: document.getElementById('dropzone'),
-      dropText: document.getElementById('dropText'),
       mediaInput: document.getElementById('mediaInput'),
       mediaList: document.getElementById('mediaList'),
       mediaTray: document.getElementById('mediaTray'),
@@ -511,7 +585,7 @@
       els.toast.textContent = msg;
       els.toast.className = `toast show ${type}`;
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => { els.toast.className = 'toast'; }, 4500);
+      showToast._t = setTimeout(() => { els.toast.className = 'toast'; }, 4000);
     }
 
     function saveState() {
@@ -522,10 +596,12 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        state = { ...state, ...parsed };
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('wa_free_sender_v1');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+          if (!Array.isArray(state.savedContacts)) state.savedContacts = [];
+        }
       } catch (e) { /* ignore */ }
       els.countryCode.value = state.countryCode;
       els.messageInput.value = state.message;
@@ -533,6 +609,7 @@
       els.linkMode.value = state.linkMode;
       els.mediaFirst.checked = state.mediaFirst !== false;
       els.autoMarkSent.checked = state.autoMarkSent;
+      renderSavedContacts();
       render();
     }
 
@@ -547,15 +624,144 @@
       return digits;
     }
 
+    function uid() {
+      return crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random());
+    }
+
+    // Saved Contacts Management
+    function saveSingleContact() {
+      const name = els.newContactName.value.trim();
+      const rawPhone = els.newContactPhone.value.trim();
+      const note = els.newContactNote.value.trim();
+      const phone = normalizePhone(rawPhone, els.countryCode.value.trim());
+
+      if (!phone) {
+        showToast('Enter a valid phone number (7–15 digits).', 'err');
+        return;
+      }
+
+      const existing = state.savedContacts.find(c => c.phone === phone);
+      if (existing) {
+        if (name) existing.name = name;
+        if (note) existing.note = note;
+        showToast(`Updated saved contact +${phone}.`, 'ok');
+      } else {
+        state.savedContacts.unshift({ id: uid(), phone, name, note });
+        showToast(`Saved ${name || '+' + phone} to Contacts.`, 'ok');
+      }
+
+      if (els.addNewToQueue.checked) {
+        enqueueContacts([{ phone, name }]);
+      }
+
+      els.newContactName.value = '';
+      els.newContactPhone.value = '';
+      els.newContactNote.value = '';
+      saveState();
+      renderSavedContacts();
+      render();
+    }
+
+    function enqueueContacts(list) {
+      const seen = new Set(state.contacts.map(c => c.phone));
+      let added = 0;
+      for (const item of list) {
+        if (seen.has(item.phone)) continue;
+        seen.add(item.phone);
+        state.contacts.push({
+          id: uid(),
+          phone: item.phone,
+          name: item.name || '',
+          status: 'pending'
+        });
+        added++;
+      }
+      saveState();
+      render();
+      return added;
+    }
+
+    window.enqueueSaved = function(id) {
+      const c = state.savedContacts.find(x => x.id === id);
+      if (!c) return;
+      const added = enqueueContacts([c]);
+      showToast(added ? `Added ${c.name || '+' + c.phone} to queue.` : 'Already in queue.', added ? 'ok' : 'info');
+    };
+
+    window.deleteSaved = function(id) {
+      state.savedContacts = state.savedContacts.filter(x => x.id !== id);
+      saveState();
+      renderSavedContacts();
+      showToast('Removed from Saved Contacts.', 'info');
+    };
+
+    function renderSavedContacts() {
+      els.savedCountLabel.textContent = `${state.savedContacts.length} saved`;
+      const q = (els.savedSearch.value || '').trim().toLowerCase();
+      const filtered = q
+        ? state.savedContacts.filter(c =>
+            (c.name || '').toLowerCase().includes(q) ||
+            c.phone.includes(q) ||
+            (c.note || '').toLowerCase().includes(q)
+          )
+        : state.savedContacts;
+
+      if (!filtered.length) {
+        els.savedList.innerHTML = `<div class="hint" style="padding:8px 4px;">${
+          state.savedContacts.length ? 'No matching saved contacts.' : 'No saved contacts yet. Add one above!'
+        }</div>`;
+        return;
+      }
+
+      els.savedList.innerHTML = filtered.map(c => `
+        <div class="saved-item">
+          <div class="saved-meta">
+            <div class="saved-name">${escapeHtml(c.name || '+' + c.phone)}</div>
+            <div class="saved-sub">+${c.phone}${c.note ? ' • ' + escapeHtml(c.note) : ''}</div>
+          </div>
+          <button class="btn-primary btn-sm" onclick="enqueueSaved('${c.id}')">+ Queue</button>
+          <button class="btn-danger btn-sm" onclick="deleteSaved('${c.id}')">×</button>
+        </div>
+      `).join('');
+    }
+
+    function exportVcf() {
+      if (!state.savedContacts.length) {
+        showToast('No saved contacts to export.', 'err');
+        return;
+      }
+      const cards = state.savedContacts.map(c => {
+        const displayName = c.name || `+${c.phone}`;
+        const lines = [
+          'BEGIN:VCARD',
+          'VERSION:3.0',
+          `FN:${displayName}`,
+          `TEL;TYPE=CELL:+${c.phone}`
+        ];
+        if (c.note) lines.push(`NOTE:${c.note}`);
+        lines.push('END:VCARD');
+        return lines.join('\r\n');
+      }).join('\r\n');
+
+      const blob = new Blob([cards], { type: 'text/vcard' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'whatsapp-contacts.vcf';
+      a.click();
+      showToast(`Exported ${state.savedContacts.length} contact(s) to .vcf (open to save to iPhone Contacts).`, 'ok');
+    }
+
+    // Bulk Parse
     function parseContactsText(text) {
       const cc = els.countryCode.value.trim();
       const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      const seen = new Set(state.contacts.map(c => c.phone));
+      const seenQueue = new Set(state.contacts.map(c => c.phone));
+      const seenSaved = new Set(state.savedContacts.map(c => c.phone));
+      const saveToBook = els.alsoSaveBulk.checked;
       let added = 0;
       let skippedInvalid = 0;
 
       for (const line of lines) {
-        // Support CSV/tab/semicolon: "phone, name" or "name, phone"
         const parts = line.split(/[,\t;]/).map(p => p.trim()).filter(Boolean);
         let phone = null;
         let name = '';
@@ -565,33 +771,27 @@
         } else if (parts.length >= 2) {
           const p0 = normalizePhone(parts[0], cc);
           const p1 = normalizePhone(parts[1], cc);
-          if (p0) {
-            phone = p0;
-            name = parts[1];
-          } else if (p1) {
-            phone = p1;
-            name = parts[0];
-          }
+          if (p0) { phone = p0; name = parts[1]; }
+          else if (p1) { phone = p1; name = parts[0]; }
         }
 
-        if (!phone) {
-          skippedInvalid++;
-          continue;
+        if (!phone) { skippedInvalid++; continue; }
+
+        if (!seenQueue.has(phone)) {
+          seenQueue.add(phone);
+          state.contacts.push({ id: uid(), phone, name, status: 'pending' });
+          added++;
         }
-        if (seen.has(phone)) continue;
-        seen.add(phone);
-        state.contacts.push({
-          id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()),
-          phone,
-          name,
-          status: 'pending'
-        });
-        added++;
+        if (saveToBook && !seenSaved.has(phone)) {
+          seenSaved.add(phone);
+          state.savedContacts.unshift({ id: uid(), phone, name, note: '' });
+        }
       }
 
       saveState();
+      renderSavedContacts();
       render();
-      showToast(`Added ${added} contact(s).${skippedInvalid ? ` Skipped ${skippedInvalid} invalid line(s).` : ''}`, added ? 'ok' : 'info');
+      showToast(`Added ${added} contact(s) to queue.${skippedInvalid ? ` Skipped ${skippedInvalid} invalid.` : ''}`, added ? 'ok' : 'info');
     }
 
     function buildPersonalizedMessage(contact) {
@@ -623,7 +823,7 @@
       }
       try {
         await navigator.clipboard.writeText(msg);
-        showToast(target ? `Message copied for +${target.phone}! Paste & send in WhatsApp.` : 'Message copied!', 'ok');
+        showToast(target ? `Message copied for +${target.phone}! Paste in WhatsApp.` : 'Message copied!', 'ok');
       } catch (e) {
         showToast('Could not copy message automatically.', 'err');
       }
@@ -634,35 +834,42 @@
       if (!pngBlob) return false;
       try {
         if (!navigator.clipboard || typeof ClipboardItem === 'undefined') {
-          showToast('Clipboard image copy is not supported in this browser. Copy the image manually.', 'err');
           return false;
         }
-        await navigator.clipboard.write([
-          new ClipboardItem({ 'image/png': pngBlob })
-        ]);
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlob })]);
         return true;
       } catch (err) {
-        showToast('Could not auto-copy image (browser permission). Use the Copy button or drag from folder.', 'err');
         return false;
       }
     }
 
-    async function copyMediaImage(id) {
+    window.copyMediaImage = async function(id) {
       const item = mediaItems.find(m => m.id === id);
-      if (!item || item.kind !== 'image') return false;
+      if (!item || item.kind !== 'image') return;
       const ok = await copyPngBlobToClipboard(item.pngBlob);
-      if (ok) showToast(`Copied "${item.name}" to clipboard! Press Ctrl+V in WhatsApp.`, 'ok');
-      return ok;
-    }
+      if (ok) showToast(`Copied "${item.name}"! Paste in WhatsApp.`, 'ok');
+      else showToast('Tap Share instead to send this image directly to WhatsApp on iPhone.', 'info');
+    };
 
-    function removeMediaItem(id) {
+    window.shareMediaItem = async function(id) {
+      const item = mediaItems.find(m => m.id === id);
+      if (!item || !item.rawFile) return;
+      if (navigator.canShare && navigator.canShare({ files: [item.rawFile] })) {
+        try {
+          await navigator.share({ files: [item.rawFile], title: item.name });
+        } catch (err) {
+          if (err.name !== 'AbortError') showToast('Could not open Share sheet.', 'err');
+        }
+      } else {
+        showToast('Direct file sharing is supported in iPhone Safari / mobile browsers.', 'info');
+      }
+    };
+
+    window.removeMediaItem = function(id) {
       mediaItems = mediaItems.filter(m => m.id !== id);
       renderMedia();
       render();
-    }
-
-    window.copyMediaImage = copyMediaImage;
-    window.removeMediaItem = removeMediaItem;
+    };
 
     async function openContactChat(contactId) {
       const contact = state.contacts.find(c => c.id === contactId);
@@ -670,25 +877,21 @@
       activeContactId = contact.id;
 
       const firstImg = mediaItems.find(m => m.kind === 'image');
-      const hasOtherFiles = mediaItems.some(m => m.kind !== 'image');
-      const imgCount = mediaItems.filter(m => m.kind === 'image').length;
-
-      if (firstImg) {
+      if (firstImg && !isIOS) {
         const copied = await copyPngBlobToClipboard(firstImg.pngBlob);
-        if (copied) {
-          const extra = (imgCount > 1 || hasOtherFiles)
-            ? ' Use Media Tray for extra images or drag/attach other files.'
-            : ' Press Ctrl+V & Enter in WhatsApp.';
-          showToast(`Image #1 copied! Opening +${contact.phone}.${extra}`, 'ok');
-        }
-      } else if (hasOtherFiles) {
-        showToast(`Opening chat for +${contact.phone} — drag/attach your file(s) in WhatsApp.`, 'info');
+        if (copied) showToast(`Image #1 copied! Opening +${contact.phone}.`, 'ok');
+      } else if (mediaItems.length) {
+        showToast(`Opening +${contact.phone} — use Media Tray to Share or Copy files.`, 'info');
       } else {
         showToast(`Opening chat for +${contact.phone}...`, 'info');
       }
 
       const url = buildWhatsAppUrl(contact);
-      window.open(url, 'whatsapp_sender_tab');
+      if (isIOS) {
+        window.location.href = url;
+      } else {
+        window.open(url, 'whatsapp_sender_tab');
+      }
 
       if (state.autoMarkSent && contact.status === 'pending') {
         contact.status = 'sent';
@@ -696,6 +899,7 @@
         render();
       }
     }
+    window.openContactChat = openContactChat;
 
     function convertFileToPngBlob(file) {
       return new Promise((resolve, reject) => {
@@ -706,8 +910,7 @@
             const canvas = document.createElement('canvas');
             canvas.width = img.naturalWidth;
             canvas.height = img.naturalHeight;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0);
+            canvas.getContext('2d').drawImage(img, 0, 0);
             canvas.toBlob(blob => {
               if (blob) resolve({ blob, dataUrl: reader.result });
               else reject(new Error('PNG conversion failed'));
@@ -733,19 +936,14 @@
       let added = 0;
 
       for (const file of files) {
-        const id = crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random());
+        const id = uid();
         const ext = (file.name.includes('.') ? file.name.split('.').pop() : 'FILE').toUpperCase().slice(0, 5);
         if (file.type.startsWith('image/')) {
           try {
             const { blob, dataUrl } = await convertFileToPngBlob(file);
             mediaItems.push({
-              id,
-              name: file.name,
-              sizeLabel: formatBytes(file.size),
-              kind: 'image',
-              ext,
-              pngBlob: blob,
-              dataUrl
+              id, name: file.name, sizeLabel: formatBytes(file.size),
+              kind: 'image', ext, pngBlob: blob, dataUrl, rawFile: file
             });
             added++;
           } catch (e) {
@@ -753,13 +951,9 @@
           }
         } else {
           mediaItems.push({
-            id,
-            name: file.name,
-            sizeLabel: formatBytes(file.size),
+            id, name: file.name, sizeLabel: formatBytes(file.size),
             kind: file.type.startsWith('video/') ? 'video' : 'file',
-            ext,
-            pngBlob: null,
-            dataUrl: null
+            ext, pngBlob: null, dataUrl: null, rawFile: file
           });
           added++;
         }
@@ -767,11 +961,7 @@
 
       renderMedia();
       render();
-      if (added) {
-        const firstImg = mediaItems.find(m => m.kind === 'image');
-        if (firstImg) await copyPngBlobToClipboard(firstImg.pngBlob);
-        showToast(`Loaded ${added} file(s).`, 'ok');
-      }
+      if (added) showToast(`Uploaded ${added} file(s).`, 'ok');
     }
 
     function renderMedia() {
@@ -783,6 +973,8 @@
         return;
       }
 
+      const canShareFiles = Boolean(navigator.canShare);
+
       els.mediaList.innerHTML = mediaItems.map((m, i) => `
         <div class="media-item">
           ${m.kind === 'image'
@@ -791,26 +983,23 @@
           }
           <div class="media-meta">
             <div class="media-name">${escapeHtml(m.name)}</div>
-            <div class="media-sub">${m.kind === 'image' ? `Image #${i + 1}` : 'Attachment (drag/attach in WhatsApp)'} • ${m.sizeLabel}</div>
+            <div class="media-sub">${m.kind === 'image' ? `Image #${i + 1}` : m.ext} • ${m.sizeLabel}</div>
           </div>
-          ${m.kind === 'image'
-            ? `<button class="btn-secondary btn-sm" onclick="copyMediaImage('${m.id}')">Copy</button>`
-            : ''
-          }
+          ${canShareFiles ? `<button class="btn-blue btn-sm" onclick="shareMediaItem('${m.id}')">Share</button>` : ''}
+          ${m.kind === 'image' ? `<button class="btn-secondary btn-sm" onclick="copyMediaImage('${m.id}')">Copy</button>` : ''}
           <button class="btn-danger btn-sm" onclick="removeMediaItem('${m.id}')">×</button>
         </div>
       `).join('');
 
-      const imgs = mediaItems.filter(m => m.kind === 'image');
-      const otherCount = mediaItems.length - imgs.length;
-      if (imgs.length || otherCount) {
-        els.mediaTray.className = 'media-tray show';
-        els.mediaTray.innerHTML =
-          `<span class="hint" style="font-weight:600; color:var(--text);">Media Tray:</span>` +
-          imgs.map((m, idx) => `<button class="btn-secondary btn-sm" onclick="copyMediaImage('${m.id}')">Copy Image #${idx + 1}</button>`).join('') +
-          (otherCount ? `<span class="hint">${otherCount} attachment(s): drag/attach from folder into WhatsApp</span>` : '') +
-          `<button class="btn-primary btn-sm" onclick="copyActiveMessage()" style="margin-left:auto;">Copy Message (Send Last)</button>`;
-      }
+      els.mediaTray.className = 'media-tray show';
+      els.mediaTray.innerHTML =
+        `<span class="hint" style="font-weight:600; color:var(--text);">Media Tray:</span>` +
+        mediaItems.map((m, idx) =>
+          canShareFiles
+            ? `<button class="btn-blue btn-sm" onclick="shareMediaItem('${m.id}')">Share ${m.kind === 'image' ? `Img #${idx + 1}` : escapeHtml(m.ext)}</button>`
+            : (m.kind === 'image' ? `<button class="btn-secondary btn-sm" onclick="copyMediaImage('${m.id}')">Copy Img #${idx + 1}</button>` : '')
+        ).join('') +
+        `<button class="btn-primary btn-sm" onclick="copyActiveMessage()" style="margin-left:auto;">Copy Message</button>`;
     }
 
     function render() {
@@ -828,17 +1017,16 @@
       els.progressBar.style.width = pct + '%';
 
       const nextPending = state.contacts.find(c => c.status === 'pending');
-      const hasImage = mediaItems.some(m => m.kind === 'image');
       els.sendNextBtn.disabled = !nextPending;
       els.sendNextBtn.textContent = nextPending
-        ? (hasImage ? `Copy Image & Open Next (+${nextPending.phone})` : `Open Next (+${nextPending.phone})`)
+        ? `Open Next (+${nextPending.phone})`
         : (total ? 'All Done!' : 'Open Next Chat');
 
       const filtered = state.contacts.filter(c => state.filter === 'all' || c.status === state.filter);
 
       if (!filtered.length) {
         els.queueBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--muted); padding:28px;">${
-          total ? 'No contacts match this filter.' : 'No contacts loaded yet. Paste your numbers on the left and click <strong>Load Contacts</strong>.'
+          total ? 'No contacts match this filter.' : 'No contacts in queue yet. Add or load contacts on the left.'
         }</td></tr>`;
         return;
       }
@@ -854,7 +1042,7 @@
             <td>
               <div class="actions-cell">
                 <button class="btn-primary btn-sm" onclick="openContactChat('${c.id}')">Open</button>
-                ${c.status !== 'sent' ? `<button class="btn-secondary btn-sm" onclick="setStatus('${c.id}','sent')">Mark Sent</button>` : ''}
+                ${c.status !== 'sent' ? `<button class="btn-secondary btn-sm" onclick="setStatus('${c.id}','sent')">Sent</button>` : ''}
                 ${c.status !== 'skipped' ? `<button class="btn-secondary btn-sm" onclick="setStatus('${c.id}','skipped')">Skip</button>` : ''}
                 ${c.status !== 'pending' ? `<button class="btn-secondary btn-sm" onclick="setStatus('${c.id}','pending')">Reset</button>` : ''}
               </div>
@@ -870,22 +1058,25 @@
       }[m]));
     }
 
-    window.openContactChat = openContactChat;
     window.setStatus = function(id, status) {
       const c = state.contacts.find(x => x.id === id);
-      if (c) {
-        c.status = status;
-        saveState();
-        render();
-      }
+      if (c) { c.status = status; saveState(); render(); }
     };
 
-    // Event listeners
+    // Listeners
+    els.saveSingleContactBtn.addEventListener('click', saveSingleContact);
+    els.savedSearch.addEventListener('input', renderSavedContacts);
+    els.addAllSavedBtn.addEventListener('click', () => {
+      if (!state.savedContacts.length) { showToast('No saved contacts yet.', 'err'); return; }
+      const added = enqueueContacts(state.savedContacts);
+      showToast(added ? `Added ${added} saved contact(s) to queue.` : 'All saved contacts are already in queue.', added ? 'ok' : 'info');
+    });
+    els.exportVcfBtn.addEventListener('click', exportVcf);
+
     els.loadContactsBtn.addEventListener('click', () => {
       parseContactsText(els.contactsInput.value);
       els.contactsInput.value = '';
     });
-
     els.csvFile.addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -895,40 +1086,19 @@
       e.target.value = '';
     });
 
-    els.messageInput.addEventListener('input', () => {
-      state.message = els.messageInput.value;
-      saveState();
-    });
-    els.fallbackName.addEventListener('input', () => {
-      state.fallbackName = els.fallbackName.value;
-      saveState();
-    });
-    els.countryCode.addEventListener('input', () => {
-      state.countryCode = els.countryCode.value;
-      saveState();
-    });
-    els.linkMode.addEventListener('change', () => {
-      state.linkMode = els.linkMode.value;
-      saveState();
-    });
-    els.mediaFirst.addEventListener('change', () => {
-      state.mediaFirst = els.mediaFirst.checked;
-      saveState();
-    });
-    els.autoMarkSent.addEventListener('change', () => {
-      state.autoMarkSent = els.autoMarkSent.checked;
-      saveState();
-    });
+    els.messageInput.addEventListener('input', () => { state.message = els.messageInput.value; saveState(); });
+    els.fallbackName.addEventListener('input', () => { state.fallbackName = els.fallbackName.value; saveState(); });
+    els.countryCode.addEventListener('input', () => { state.countryCode = els.countryCode.value; saveState(); });
+    els.linkMode.addEventListener('change', () => { state.linkMode = els.linkMode.value; saveState(); });
+    els.mediaFirst.addEventListener('change', () => { state.mediaFirst = els.mediaFirst.checked; saveState(); });
+    els.autoMarkSent.addEventListener('change', () => { state.autoMarkSent = els.autoMarkSent.checked; saveState(); });
 
     els.dropzone.addEventListener('click', () => els.mediaInput.click());
     els.mediaInput.addEventListener('change', (e) => {
       if (e.target.files.length) handleMediaFiles(e.target.files);
       e.target.value = '';
     });
-    els.dropzone.addEventListener('dragover', (e) => {
-      e.preventDefault();
-      els.dropzone.classList.add('dragover');
-    });
+    els.dropzone.addEventListener('dragover', (e) => { e.preventDefault(); els.dropzone.classList.add('dragover'); });
     els.dropzone.addEventListener('dragleave', () => els.dropzone.classList.remove('dragover'));
     els.dropzone.addEventListener('drop', (e) => {
       e.preventDefault();
@@ -968,7 +1138,7 @@
     });
 
     els.clearAllBtn.addEventListener('click', () => {
-      if (!confirm('Clear all contacts, message, and progress?')) return;
+      if (!confirm('Clear queue and message? Your Saved Contacts will be kept.')) return;
       state.contacts = [];
       state.message = '';
       els.messageInput.value = '';
@@ -976,8 +1146,11 @@
       render();
     });
 
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
     loadState();
   </script>
 </body>
 </html>
-
