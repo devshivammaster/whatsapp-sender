@@ -469,9 +469,12 @@
     <div class="card">
       <h2>
         <span>4. Sending Queue</span>
-        <button class="btn-primary" id="sendNextBtn" disabled>
-          Open Next Chat
-        </button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn-blue" id="shareMediaBtn" style="display:none;">Share Media</button>
+          <button class="btn-primary" id="sendNextBtn" disabled>
+            Open Next Chat
+          </button>
+        </div>
       </h2>
 
       <div class="progress-wrap">
@@ -494,7 +497,7 @@
       </div>
 
       <div class="hint" style="background:var(--bg); padding:10px 12px; border-radius:10px; border:1px solid var(--border);">
-        <strong>Fast Workflow:</strong> Tap <strong>Open Next</strong> → WhatsApp opens with your chat. Use the <strong>Media Tray</strong> below to <strong>Share</strong> uploaded files/videos/PDFs or <strong>Copy</strong> images &amp; your personalized message.
+        <strong>Note on Media:</strong> WhatsApp chat links cannot auto-attach files. On iPhone: tap <strong>Share Media</strong> (or <strong>Share</strong> in the Media Tray) to send files directly to WhatsApp, or tap <strong>Open Next</strong> and <strong>Paste</strong> the copied image in the WhatsApp chat box.
       </div>
 
       <div id="mediaTray" class="media-tray"></div>
@@ -570,6 +573,7 @@
       mediaFirst: document.getElementById('mediaFirst'),
       autoMarkSent: document.getElementById('autoMarkSent'),
       toast: document.getElementById('toast'),
+      shareMediaBtn: document.getElementById('shareMediaBtn'),
       sendNextBtn: document.getElementById('sendNextBtn'),
       progressBar: document.getElementById('progressBar'),
       statTotal: document.getElementById('statTotal'),
@@ -871,24 +875,64 @@
       render();
     };
 
+    async function shareAllMedia() {
+      const files = mediaItems.map(m => m.rawFile).filter(Boolean);
+      if (!files.length) {
+        showToast('Upload at least one photo, video, or file first.', 'err');
+        return;
+      }
+      if (!navigator.canShare || !navigator.canShare({ files })) {
+        showToast('Direct file sharing requires iPhone Safari / mobile browser.', 'info');
+        return;
+      }
+      const target = state.contacts.find(c => c.id === activeContactId)
+        || state.contacts.find(c => c.status === 'pending')
+        || state.contacts[0];
+      const text = target ? buildPersonalizedMessage(target) : (state.message || '');
+      try {
+        if (text.trim()) {
+          await navigator.share({ files, text });
+        } else {
+          await navigator.share({ files });
+        }
+      } catch (err) {
+        if (err.name === 'AbortError') return;
+        try {
+          await navigator.share({ files });
+        } catch (err2) {
+          if (err2.name !== 'AbortError') showToast('Could not open Share sheet.', 'err');
+        }
+      }
+    }
+    window.shareAllMedia = shareAllMedia;
+
     async function openContactChat(contactId) {
       const contact = state.contacts.find(c => c.id === contactId);
       if (!contact) return;
       activeContactId = contact.id;
 
       const firstImg = mediaItems.find(m => m.kind === 'image');
-      if (firstImg && !isIOS) {
+      if (firstImg) {
         const copied = await copyPngBlobToClipboard(firstImg.pngBlob);
-        if (copied) showToast(`Image #1 copied! Opening +${contact.phone}.`, 'ok');
+        if (copied) {
+          showToast(
+            isIOS
+              ? `Image #1 copied! Tap the message box in WhatsApp & Paste.`
+              : `Image #1 copied! Opening +${contact.phone}.`,
+            'ok'
+          );
+        } else {
+          showToast(`Opening +${contact.phone} — use Share Media to attach files in WhatsApp.`, 'info');
+        }
       } else if (mediaItems.length) {
-        showToast(`Opening +${contact.phone} — use Media Tray to Share or Copy files.`, 'info');
+        showToast(`Opening +${contact.phone} — use Share Media to send PDFs/videos in WhatsApp.`, 'info');
       } else {
         showToast(`Opening chat for +${contact.phone}...`, 'info');
       }
 
       const url = buildWhatsAppUrl(contact);
       if (isIOS) {
-        window.location.href = url;
+        setTimeout(() => { window.location.href = url; }, firstImg ? 180 : 0);
       } else {
         window.open(url, 'whatsapp_sender_tab');
       }
@@ -965,15 +1009,15 @@
     }
 
     function renderMedia() {
+      const canShareFiles = Boolean(navigator.canShare);
       els.clearMediaBtn.style.display = mediaItems.length ? 'inline-flex' : 'none';
+      els.shareMediaBtn.style.display = (mediaItems.length && canShareFiles) ? 'inline-flex' : 'none';
       if (!mediaItems.length) {
         els.mediaList.innerHTML = '';
         els.mediaTray.className = 'media-tray';
         els.mediaTray.innerHTML = '';
         return;
       }
-
-      const canShareFiles = Boolean(navigator.canShare);
 
       els.mediaList.innerHTML = mediaItems.map((m, i) => `
         <div class="media-item">
@@ -1113,6 +1157,7 @@
       render();
     });
 
+    els.shareMediaBtn.addEventListener('click', shareAllMedia);
     els.sendNextBtn.addEventListener('click', () => {
       const next = state.contacts.find(c => c.status === 'pending');
       if (next) openContactChat(next.id);
